@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Typing Practice</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #10131b;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        color: white;
+      }
+
+      .keyboard-containeer {
+        width: 100%;
+        max-width: 1100px;
+        background: #1a1e29;
+        padding: 30px;
+        border-radius: 20px;
+        border: 1px solid #303646;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 10px;
+      }
+
+      .header h1 {
+        font-size: 25px;
+      }
+
+      button,
+      select {
+        background: #292f3d;
+        color: white;
+        border: 1px solid #3c4558;
+        padding: 12px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      button:hover {
+        background: #52658a;
+      }
+
+      .settings {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+      }
+
+      .setting {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+        min-width: 130px;
+      }
+
+      .setting label {
+        color: #929bad;
+        font-size: 14px;
+      }
+
+      select {
+        width: 100%;
+      }
+
+      /* box for wpm and time */
+      .stats {
+        display: flex;
+        justify-content: space-around;
+        gap: 10px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+      }
+
+      .stat {
+        background: #11151e;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        flex: 1;
+        min-width: 90px;
+      }
+
+      .stat h2 {
+        color: #6c8cff;
+        margin-bottom: 5px;
+      }
+
+      .stat p {
+        color: #929bad;
+        font-size: 13px;
+      }
+
+      .textcontaineer {
+        color: #8993a6;
+        font-size: 21px;
+        letter-spacing: 1px;
+        word-spacing: 3px;
+        line-height: 2;
+        min-height: 125px;
+        max-height: 160px;
+        overflow: auto;
+        padding: 15px;
+        margin-bottom: 20px;
+        background: #11151e;
+        border-radius: 10px;
+      }
+
+      /* green for right, red for wrong */
+      .correct {
+        color: #55d69e;
+      }
+
+      .incorrect {
+        color: #ff6666;
+        background: #492b35;
+      }
+
+      .current {
+        border-bottom: 2px solid #6c8cff;
+      }
+
+      #type {
+        width: 100%;
+        height: 60px;
+        background: #11151e;
+        outline: none;
+        border: 1px solid #343b4d;
+        color: white;
+        border-radius: 10px;
+        padding: 0 20px;
+        font-size: 18px;
+        margin-bottom: 20px;
+      }
+
+      #type:focus {
+        border-color: #6c8cff;
+      }
+
+      .controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 25px;
+      }
+
+      #progress {
+        color: #6c8cff;
+      }
+
+      .keyboard {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .keyrow {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .key {
+        list-style: none;
+        flex: 1;
+        min-width: 0;
+        height: 42px;
+        background: #292f3d;
+        border: 1px solid #3c4558;
+        border-radius: 7px;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 15px;
+        box-shadow: 0 3px 0 #171b25;
+        user-select: none;
+      }
+
+      .key.active {
+        background: #52658a;
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+
+      .key.wide {
+        flex: 2;
+      }
+
+      .key.space {
+        flex: 5;
+      }
+
+      .result {
+        text-align: center;
+        margin-top: 20px;
+        color: #55d69e;
+        font-size: 18px;
+      }
+
+      /* for mobile phone */
+      @media (max-width: 600px) {
+        .keyboard-containeer {
+          padding: 15px;
+        }
+
+        .textcontaineer {
+          font-size: 17px;
+        }
+
+        .key {
+          height: 32px;
+          font-size: 10px;
+        }
+
+        .header h1 {
+          font-size: 19px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="keyboard-containeer">
+      <div class="header">
+        <h1>Typing Practice</h1>
+        <button id="restart" onclick="newTest()">Restart</button>
+      </div>
+
+      <div class="settings">
+        <div class="setting">
+          <label>Language</label>
+          <select id="language" onchange="newTest()">
+            <option value="en">English</option>
+            <option value="ne">नेपाली</option>
+          </select>
+        </div>
+
+        <div class="setting">
+          <label>Test Duration</label>
+          <select id="duration" onchange="newTest()">
+            <option value="15">15 Seconds</option>
+            <option value="30">30 Seconds</option>
+            <option value="60" selected>1 Minute</option>
+            <option value="120">2 Minutes</option>
+            <option value="300">5 Minutes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <h2 id="wpm">0</h2>
+          <p>WPM</p>
+        </div>
+
+        <div class="stat">
+          <h2 id="timer">60</h2>
+          <p>Seconds Left</p>
+        </div>
+      </div>
+
+      <!--  textcontaineer for typing -->
+
+      <div class="textcontaineer" id="textcontaineer"></div>
+
+      <!-- user typing-->
+
+      <input
+        type="text"
+        id="type"
+        oninput="typing(event)"
+        onkeydown="keyDown(event)"
+        onkeyup="keyUp(event)"
+        placeholder="Click here and start typing..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <div class="controls">
+        <button id="new" onclick="newTest()">New Paragraph</button>
+        <p id="progress">0%</p>
+      </div>
+
+      <!-- keyboard -->
+
+      <div class="keyboard">
+        <div class="keyrow">
+          <li class="key" id="q">Q</li>
+          <li class="key" id="w">W</li>
+          <li class="key" id="e">E</li>
+          <li class="key" id="r">R</li>
+          <li class="key" id="t">T</li>
+          <li class="key" id="y">Y</li>
+          <li class="key" id="u">U</li>
+          <li class="key" id="i">I</li>
+          <li class="key" id="o">O</li>
+          <li class="key" id="p">P</li>
+        </div>
+
+        <div class="keyrow">
+          <li class="key" id="a">A</li>
+          <li class="key" id="s">S</li>
+          <li class="key" id="d">D</li>
+          <li class="key" id="f">F</li>
+          <li class="key" id="g">G</li>
+          <li class="key" id="h">H</li>
+          <li class="key" id="j">J</li>
+          <li class="key" id="k">K</li>
+          <li class="key" id="l">L</li>
+        </div>
+
+        <div class="keyrow">
+          <li class="key" id="z">Z</li>
+          <li class="key" id="x">X</li>
+          <li class="key" id="c">C</li>
+          <li class="key" id="v">V</li>
+          <li class="key" id="b">B</li>
+          <li class="key" id="n">N</li>
+          <li class="key" id="m">M</li>
+        </div>
+
+        <div class="keyrow">
+          <li class="key wide" id="backspace">Backspace</li>
+          <li class="key space" id="space">Space</li>
+          <li class="key wide" id="enter">Enter</li>
+        </div>
+      </div>
+
+      <div class="result" id="result"></div>
+    </div>
+
+    <script>
+      var englishText = [
+        "Practice makes a person better at everything. Typing is a skill that improves with patience and regular practice.",
+        "Learning programming requires consistency and dedication. Every small step takes you closer to becoming a better developer.",
+        "Technology is changing the world. Computers and artificial intelligence are becoming important parts of everyday life.",
+        "The best way to learn something is to practice it every single day. Never stop learning new things.",
+      ];
+
+      var nepaliText = [
+        "नियमित अभ्यासले मानिसलाई हरेक क्षेत्रमा राम्रो बनाउँछ। सफलता प्राप्त गर्न मेहनत र धैर्य आवश्यक हुन्छ।",
+        "नेपाल प्राकृतिक सुन्दरता र सांस्कृतिक विविधताले भरिएको देश हो। यहाँ हिमाल पहाड र तराई रहेका छन्।",
+        "ज्ञान र शिक्षा मानिसको जीवनमा धेरै महत्वपूर्ण हुन्छन्। नयाँ कुरा सिक्न कहिल्यै पछि हट्नु हुँदैन।",
+        "समयको सही उपयोग गर्नु जीवनमा सफल हुने एउटा महत्वपूर्ण उपाय हो। निरन्तर प्रयासले लक्ष्य प्राप्त गर्न सकिन्छ।",
+      ];
+
+      var text = "";
+      var time = 60;
+      var passed = 0;
+      var start = false;
+      var timer;
+
+      var input = document.getElementById("type");
+      var textBox = document.getElementById("textcontaineer");
+      var duration = document.getElementById("duration");
+      var language = document.getElementById("language");
+
+      function newTest() {
+        // stop old timer
+        clearInterval(timer);
+
+        var para;
+
+        if (language.value == "ne") {
+          para = nepaliText;
+          input.placeholder = "यहाँ क्लिक गरेर टाइप गर्न सुरु गर्नुहोस्...";
+        } else {
+          para = englishText;
+          input.placeholder = "Click here and start typing...";
+        }
+
+        var num = Math.floor(Math.random() * para.length);
+
+        // join 3 paragraph
+        var num2 = (num + 1) % para.length;
+        var num3 = (num + 2) % para.length;
+        text = para[num] + " " + para[num2] + " " + para[num3];
+
+        // make everything empty again
+        input.value = "";
+        input.disabled = false;
+        start = false;
+        passed = 0;
+        time = Number(duration.value);
+
+        document.getElementById("timer").innerHTML = time;
+        document.getElementById("wpm").innerHTML = 0;
+        document.getElementById("progress").innerHTML = "0%";
+        document.getElementById("result").innerHTML = "";
+
+        showText();
+        input.focus();
+      }
+
+      // show text on screen
+      function showText() {
+        var all = "";
+
+        // put letter inside one box
+        for (var i = 0; i < text.length; i = i + 1) {
+          if (i == 0) {
+            all = all + '<span class="current">' + text[i] + "</span>";
+          } else {
+            all = all + "<span>" + text[i] + "</span>";
+          }
+        }
+
+        textBox.innerHTML = all;
+      }
+
+      //  countdown
+      function startTimer() {
+        timer = setInterval(countDown, 1000);
+      }
+
+      function countDown() {
+        time = time - 1;
+        passed = passed + 1;
+        document.getElementById("timer").innerHTML = time;
+        countWPM();
+
+        if (time <= 0) {
+          finish();
+        }
+      }
+
+      // count wpm
+      function countWPM() {
+        var right = 0;
+
+        // count only correct letter
+        for (var i = 0; i < input.value.length; i = i + 1) {
+          if (input.value[i] == text[i]) {
+            right = right + 1;
+          }
+        }
+
+        var minute = passed / 60;
+        var wpm = 0;
+
+        if (minute > 0) {
+          wpm = Math.round(right / 5 / minute);
+        }
+
+        document.getElementById("wpm").innerHTML = wpm;
+      }
+
+      // run when test is finish
+      function finish() {
+        clearInterval(timer);
+        input.disabled = true;
+        document.getElementById("timer").innerHTML = 0;
+
+        var wpm = document.getElementById("wpm").innerHTML;
+        document.getElementById("result").innerHTML =
+          "Test completed! Your final WPM is " + wpm;
+      }
+
+      // run when user is typing
+      function typing(event) {
+        if (event.isComposing) {
+          return;
+        }
+
+        if (start == false && input.value.length > 0) {
+          start = true;
+          startTimer();
+        }
+
+        var typed = input.value;
+        var spans = textBox.getElementsByTagName("span");
+
+        // check every letter is right or wrong
+        for (var i = 0; i < spans.length; i = i + 1) {
+          if (i < typed.length) {
+            if (typed[i] == text[i]) {
+              spans[i].className = "correct";
+            } else {
+              spans[i].className = "incorrect";
+            }
+          } else if (i == typed.length) {
+            spans[i].className = "current";
+          } else {
+            spans[i].className = "";
+          }
+        }
+
+        // progress in percent
+        var progress = Math.round((typed.length / text.length) * 100);
+
+        if (progress > 100) {
+          progress = 100;
+        }
+
+        document.getElementById("progress").innerHTML = progress + "%";
+        countWPM();
+
+        // if user type all text correct then finish
+        if (typed == text) {
+          finish();
+          document.getElementById("result").innerHTML =
+            "Excellent! You completed the paragraph.";
+        }
+      }
+
+      function findKey(event) {
+        var key = event.key.toLowerCase();
+
+        if (key == " ") {
+          key = "space";
+        }
+
+        return document.getElementById(key);
+      }
+
+      function keyDown(event) {
+        var button = findKey(event);
+
+        if (button != null) {
+          button.style.background = "#52658a";
+        }
+      }
+
+      function keyUp(event) {
+        var button = findKey(event);
+
+        if (button != null) {
+          button.style.background = "";
+        }
+      }
+
+      newTest();
+    </script>
+  </body>
+</html>
